@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>★ UE5 C++ Dev Portfolio ★</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   ROOT VARIABLES — SAKURA PIXEL PALETTE
+═══════════════════════════════════════════ */
+:root {
+  --sky1: #FFE8F4;
+  --sky2: #FFD4EC;
+  --blossom: #F4A8C7;
+  --blossom-deep: #D4687A;
+  --petal: #F7C5DA;
+  --ground: #5EC8A0;
+  --ground-dark: #3DAF8A;
+  --bark: #8B5E52;
+  --outline: #3D2010;
+  --cream: #FFF8F5;
+  --panel: #FFF0F8;
+  --panel-dark: #F5E0EE;
+  --white-pixel: #FFFBFE;
+  --teal-accent: #4CC9AC;
+  --text-dark: #2D1810;
+  --text-mid: #6D4040;
+  --text-light: #A07070;
+  --btn-pink: #F48CB0;
+  --btn-hover: #E07A9E;
+  --code-bg: #2D1820;
+  --code-border: #6D2840;
+  --shadow-pixel: 4px 4px 0 var(--outline);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--sky1);
+  color: var(--text-dark);
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  line-height: 1.6;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23F4A8C7'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23FFF8F5'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23FFF8F5'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23F4A8C7'/%3E%3C/svg%3E"), auto;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════
+   SAKURA PETAL PARTICLES
+═══════════════════════════════════════════ */
+.petal-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  top: -20px;
+  width: 8px; height: 8px;
+  background: var(--blossom);
+  image-rendering: pixelated;
+  animation: petalFall linear infinite;
+  opacity: 0.7;
+}
+.petal::before {
+  content: '';
+  position: absolute;
+  width: 4px; height: 4px;
+  background: var(--petal);
+  top: 0; left: 2px;
+}
+.petal::after {
+  content: '';
+  position: absolute;
+  width: 4px; height: 4px;
+  background: var(--blossom-deep);
+  top: 4px; left: 0;
+  opacity: 0.5;
+}
+
+.petal:nth-child(1)  { left: 5%;   width:6px;  height:6px;  animation-duration: 8s;  animation-delay: 0s;   }
+.petal:nth-child(2)  { left: 12%;  width:10px; height:10px; animation-duration: 10s; animation-delay: 1.5s; }
+.petal:nth-child(3)  { left: 21%;  width:7px;  height:7px;  animation-duration: 7s;  animation-delay: 3s;   }
+.petal:nth-child(4)  { left: 34%;  width:9px;  height:9px;  animation-duration: 9s;  animation-delay: 0.5s; }
+.petal:nth-child(5)  { left: 45%;  width:6px;  height:6px;  animation-duration: 11s; animation-delay: 2s;   }
+.petal:nth-child(6)  { left: 57%;  width:8px;  height:8px;  animation-duration: 8s;  animation-delay: 4s;   }
+.petal:nth-child(7)  { left: 66%;  width:11px; height:11px; animation-duration: 12s; animation-delay: 1s;   }
+.petal:nth-child(8)  { left: 73%;  width:7px;  height:7px;  animation-duration: 9s;  animation-delay: 5s;   }
+.petal:nth-child(9)  { left: 82%;  width:9px;  height:9px;  animation-duration: 7s;  animation-delay: 2.5s; }
+.petal:nth-child(10) { left: 91%;  width:6px;  height:6px;  animation-duration: 10s; animation-delay: 0.8s; }
+.petal:nth-child(11) { left: 25%;  width:8px;  height:8px;  animation-duration: 13s; animation-delay: 6s;   }
+.petal:nth-child(12) { left: 60%;  width:7px;  height:7px;  animation-duration: 8s;  animation-delay: 3.5s; }
+
+@keyframes petalFall {
+  0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.8; }
+  25%  { transform: translateY(25vh) rotate(90deg) translateX(30px); }
+  50%  { transform: translateY(50vh) rotate(180deg) translateX(-20px); opacity: 0.6; }
+  75%  { transform: translateY(75vh) rotate(270deg) translateX(15px); }
+  100% { transform: translateY(110vh) rotate(360deg) translateX(0); opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════
+   PIXEL BORDER MIXIN (class-based)
+═══════════════════════════════════════════ */
+.pixel-box {
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  image-rendering: pixelated;
+}
+
+.pixel-box-inset {
+  border: 3px solid var(--outline);
+  box-shadow:
+    inset 3px 3px 0 rgba(255,255,255,0.5),
+    inset -3px -3px 0 rgba(0,0,0,0.15),
+    4px 4px 0 var(--outline);
+}
+
+/* ═══════════════════════════════════════════
+   MUSIC PLAYER — FIXED PIXEL JUKEBOX
+═══════════════════════════════════════════ */
+#music-player {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  background: var(--panel);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  padding: 0;
+  width: 220px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+}
+
+.music-title-bar {
+  background: var(--blossom-deep);
+  color: #fff;
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--outline);
+  cursor: move;
+}
+
+.music-title-bar span { letter-spacing: 1px; }
+
+.music-minimize {
+  background: #FFD700;
+  border: 2px solid var(--outline);
+  width: 14px; height: 14px;
+  cursor: pointer;
+  font-size: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--outline);
+}
+
+.music-body { padding: 10px; }
+
+.music-now-playing {
+  background: var(--code-bg);
+  color: var(--blossom);
+  padding: 6px 8px;
+  font-size: 7px;
+  margin-bottom: 8px;
+  border: 2px solid var(--code-border);
+  height: 28px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.music-marquee {
+  display: inline-block;
+  animation: marquee 8s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(-100%); }
+}
+
+.music-controls {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.music-btn {
+  background: var(--blossom);
+  border: 2px solid var(--outline);
+  box-shadow: 2px 2px 0 var(--outline);
+  color: var(--outline);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 5px 8px;
+  cursor: pointer;
+  transition: transform 0.05s;
+  line-height: 1;
+}
+.music-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.music-btn.active { background: var(--blossom-deep); color: #fff; }
+
+.music-vol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7px;
+  color: var(--text-mid);
+}
+
+.music-vol input[type="range"] {
+  -webkit-appearance: none;
+  width: 70px;
+  height: 6px;
+  background: var(--outline);
+  outline: none;
+  border: 2px solid var(--outline);
+}
+.music-vol input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px; height: 12px;
+  background: var(--blossom-deep);
+  border: 2px solid var(--outline);
+  cursor: pointer;
+}
+
+.music-file-label {
+  display: block;
+  background: var(--panel-dark);
+  border: 2px solid var(--outline);
+  padding: 4px 6px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 6px;
+  color: var(--text-mid);
+  margin-top: 6px;
+  transition: background 0.1s;
+}
+.music-file-label:hover { background: var(--blossom); color: var(--outline); }
+.music-file-label input { display: none; }
+
+#audio-element { display: none; }
+
+.music-collapsed .music-body { display: none; }
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--blossom-deep);
+  border-bottom: 3px solid var(--outline);
+  box-shadow: 0 4px 0 var(--outline);
+}
+
+.nav-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 52px;
+}
+
+.nav-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #fff;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 var(--outline);
+}
+
+.nav-logo span { color: #FFE0A0; }
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  display: block;
+  transition: background 0.1s, border-color 0.1s;
+}
+.nav-links a:hover {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.4);
+}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero-section {
+  padding: 60px 0 20px;
+  position: relative;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+}
+
+/* Layered sky background */
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      #FFE0F5 0%,
+      #FFD4EC 40%,
+      #FFE8F5 70%,
+      var(--sky1) 100%
+    );
+  z-index: -1;
+}
+
+/* Pixel ground strip */
+.ground-strip {
+  position: relative;
+  height: 40px;
+  background: var(--ground);
+  border-top: 3px solid var(--outline);
+  border-bottom: 3px solid var(--outline);
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.ground-strip::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 8px;
+  background: var(--ground-dark);
+  border-bottom: 2px solid var(--outline);
+}
+
+/* Pixel grass tufts */
+.ground-strip::after {
+  content: '🌿🌿🌱🌿🌱🌿🌿🌱🌿🌱🌿🌿🌱🌿🌱🌿🌿🌱🌿🌱🌿🌿';
+  position: absolute;
+  top: -8px;
+  left: 0;
+  font-size: 14px;
+  letter-spacing: 4px;
+  white-space: nowrap;
+}
+
+.hero-content {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  align-items: center;
+  width: 100%;
+}
+
+.hero-text { }
+
+.hero-subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--blossom-deep);
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+.hero-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(18px, 3.5vw, 30px);
+  line-height: 1.4;
+  color: var(--text-dark);
+  text-shadow: 3px 3px 0 rgba(212,104,122,0.4);
+  margin-bottom: 8px;
+}
+
+.hero-name .highlight {
+  color: var(--blossom-deep);
+  text-shadow: 3px 3px 0 var(--outline);
+}
+
+.hero-role {
+  font-size: 22px;
+  color: var(--text-mid);
+  margin-bottom: 16px;
+  font-family: 'VT323', monospace;
+}
+
+.hero-desc {
+  font-size: 19px;
+  color: var(--text-mid);
+  max-width: 500px;
+  line-height: 1.7;
+  background: rgba(255,255,255,0.6);
+  padding: 12px 16px;
+  border: 2px solid var(--blossom);
+  box-shadow: 3px 3px 0 var(--blossom-deep);
+  margin-bottom: 24px;
+}
+
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  cursor: pointer;
+  transition: transform 0.05s, box-shadow 0.05s;
+  background: none;
+}
+.pixel-btn:active { transform: translate(4px,4px); box-shadow: none; }
+
+.pixel-btn-primary {
+  background: var(--blossom-deep);
+  color: #fff;
+}
+.pixel-btn-primary:hover { background: #C0546A; }
+
+.pixel-btn-secondary {
+  background: var(--cream);
+  color: var(--text-dark);
+}
+.pixel-btn-secondary:hover { background: var(--panel-dark); }
+
+/* Pixel avatar */
+.hero-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar-frame {
+  width: 150px; height: 150px;
+  border: 4px solid var(--outline);
+  box-shadow:
+    6px 6px 0 var(--outline),
+    inset 3px 3px 0 rgba(255,255,255,0.6),
+    inset -3px -3px 0 rgba(0,0,0,0.1);
+  background: linear-gradient(135deg, #FFE0F5, #FFD4EC);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  image-rendering: pixelated;
+  position: relative;
+}
+
+.avatar-frame img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.avatar-initials {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 36px;
+  color: var(--blossom-deep);
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+}
+
+.avatar-corner {
+  position: absolute;
+  bottom: -4px; right: -4px;
+  width: 24px; height: 24px;
+  background: var(--blossom-deep);
+  border: 3px solid var(--outline);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+.avatar-sakura {
+  position: absolute;
+  top: -16px; right: -16px;
+  font-size: 28px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50%       { transform: translateY(-8px) rotate(5deg); }
+}
+
+/* ═══════════════════════════════════════════
+   SECTION GENERIC
+═══════════════════════════════════════════ */
+.section {
+  padding: 48px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.section-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  background: var(--blossom-deep);
+  color: #fff;
+  padding: 6px 12px;
+  border: 2px solid var(--outline);
+  box-shadow: 3px 3px 0 var(--outline);
+  white-space: nowrap;
+}
+
+.section-line {
+  flex: 1;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blossom) 0px, var(--blossom) 6px,
+    transparent 6px, transparent 10px
+  );
+}
+
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+  text-shadow: 2px 2px 0 var(--blossom);
+}
+
+.section-sub {
+  font-size: 18px;
+  color: var(--text-light);
+}
+
+/* ═══════════════════════════════════════════
+   STATS — RPG STYLE
+═══════════════════════════════════════════ */
+.stats-bar {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 0 40px;
+}
+
+.stat-item {
+  padding: 20px 16px;
+  text-align: center;
+  border-right: 2px solid var(--outline);
+  background: var(--panel);
+}
+.stat-item:last-child { border-right: none; }
+.stat-item:hover { background: var(--panel-dark); }
+
+.stat-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  color: var(--blossom-deep);
+  display: block;
+  text-shadow: 2px 2px 0 rgba(212,104,122,0.3);
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-top: 4px;
+  display: block;
+}
+
+/* ═══════════════════════════════════════════
+   CAREER — RPG QUEST LOG
+═══════════════════════════════════════════ */
+.career-window {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  overflow: hidden;
+}
+
+.career-titlebar {
+  background: var(--blossom-deep);
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px 14px;
+  border-bottom: 3px solid var(--outline);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.career-titlebar::before {
+  content: '📜';
+  font-size: 14px;
+}
+
+.career-body { padding: 20px; }
+
+.career-entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 20px;
+  margin-bottom: 24px;
+}
+.career-entry:last-child { margin-bottom: 0; }
+
+.career-timeline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.career-dot {
+  width: 16px; height: 16px;
+  background: var(--blossom-deep);
+  border: 3px solid var(--outline);
+  flex-shrink: 0;
+}
+
+.career-line {
+  width: 3px;
+  flex: 1;
+  min-height: 40px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--blossom) 0px, var(--blossom) 6px,
+    transparent 6px, transparent 10px
+  );
+}
+
+.career-info {
+  background: var(--panel);
+  border: 2px solid var(--blossom);
+  padding: 14px 18px;
+  box-shadow: 3px 3px 0 var(--blossom-deep);
+}
+
+.career-period {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--blossom-deep);
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+.career-role {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.career-company {
+  font-size: 17px;
+  color: var(--text-mid);
+  margin-bottom: 8px;
+}
+
+.career-desc {
+  font-size: 16px;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+
+.career-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.career-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  background: var(--blossom);
+  color: var(--outline);
+  border: 2px solid var(--outline);
+  padding: 3px 7px;
+}
+
+/* ═══════════════════════════════════════════
+   SKILLS — PIXEL HP BARS
+═══════════════════════════════════════════ */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.skill-card {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  padding: 14px 18px;
+  box-shadow: 3px 3px 0 var(--outline);
+}
+
+.skill-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.skill-pct {
+  color: var(--blossom-deep);
+}
+
+.skill-bar-track {
+  height: 12px;
+  background: var(--panel-dark);
+  border: 2px solid var(--outline);
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blossom-deep) 0px, var(--blossom-deep) 8px,
+    var(--blossom) 8px, var(--blossom) 12px
+  );
+  position: relative;
+  transition: width 1s steps(10);
+}
+
+.skill-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 4px; height: 100%;
+  background: #fff;
+  opacity: 0.4;
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  from { right: 100%; }
+  to   { right: -10%; }
+}
+
+/* ═══════════════════════════════════════════
+   GITHUB CARD
+═══════════════════════════════════════════ */
+.github-card {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.github-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--outline);
+}
+
+.github-pixel-icon {
+  font-size: 48px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.github-info h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  margin-bottom: 6px;
+  color: var(--text-dark);
+}
+
+.github-url {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--blossom-deep);
+  text-decoration: none;
+  border-bottom: 2px dashed var(--blossom-deep);
+  padding-bottom: 1px;
+}
+.github-url:hover { color: var(--text-dark); }
+
+.github-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  background: var(--blossom);
+  border: 2px solid var(--outline);
+  color: var(--outline);
+  padding: 4px 8px;
+}
+
+/* ═══════════════════════════════════════════
+   PORTFOLIO + CODE ACCORDION
+═══════════════════════════════════════════ */
+.portfolio-list { display: flex; flex-direction: column; gap: 16px; }
+
+.project-window {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  overflow: hidden;
+}
+
+.project-titlebar {
+  background: var(--blossom);
+  border-bottom: 3px solid var(--outline);
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
+}
+
+.project-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+}
+
+.title-dot {
+  width: 10px; height: 10px;
+  border: 2px solid var(--outline);
+  border-radius: 0;
+}
+.title-dot.red   { background: #FF5F57; }
+.title-dot.yellow{ background: #FFBD2E; }
+.title-dot.green { background: #28CA41; }
+
+.project-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--outline);
+}
+
+.project-toggle {
+  background: var(--blossom-deep);
+  border: none;
+  border-left: 3px solid var(--outline);
+  padding: 0 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.project-toggle:hover { background: #C0546A; }
+
+.project-body { padding: 20px; }
+
+.project-meta {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.project-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  background: var(--cream);
+  border: 2px solid var(--outline);
+  color: var(--text-dark);
+  padding: 3px 8px;
+}
+
+.project-tag.accent {
+  background: var(--blossom-deep);
+  color: #fff;
+}
+
+.project-desc-text {
+  font-size: 17px;
+  color: var(--text-mid);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.project-links {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* ─── CODE ACCORDION inside project ─── */
+.code-section {
+  border-top: 3px solid var(--blossom);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.code-section-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--blossom-deep);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-snippet {
+  background: var(--code-bg);
+  border: 3px solid var(--code-border);
+  box-shadow: 3px 3px 0 #1A0010;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.snippet-header {
+  background: #3D1828;
+  border-bottom: 2px solid var(--code-border);
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.snippet-filename {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--blossom);
+}
+
+.snippet-filename-input {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--blossom);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 180px;
+}
+
+.snippet-delete {
+  background: var(--blossom-deep);
+  border: 2px solid var(--outline);
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.snippet-delete:hover { background: #A03050; }
+
+.snippet-code {
+  width: 100%;
+  min-height: 120px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 14px 16px;
+  color: #F0C0D0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  resize: vertical;
+  white-space: pre;
+  tab-size: 2;
+}
+.snippet-code::placeholder { color: #5D3050; }
+
+.add-snippet-btn {
+  background: var(--panel-dark);
+  border: 2px dashed var(--blossom);
+  color: var(--blossom-deep);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 8px;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.1s;
+}
+.add-snippet-btn:hover { background: var(--blossom); color: var(--outline); }
+
+.project-accordion-body {
+  display: none;
+}
+.project-accordion-body.open {
+  display: block;
+}
+
+/* ═══════════════════════════════════════════
+   SCHEDULE — PIXEL CALENDAR
+═══════════════════════════════════════════ */
+.schedule-window {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  overflow: hidden;
+}
+
+.schedule-titlebar {
+  background: var(--ground-dark);
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px 14px;
+  border-bottom: 3px solid var(--outline);
+}
+
+.schedule-body { padding: 0; }
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  border-bottom: 2px solid var(--blossom);
+}
+.schedule-row:last-child { border-bottom: none; }
+
+.schedule-month {
+  background: var(--panel-dark);
+  border-right: 2px solid var(--blossom);
+  padding: 14px 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--blossom-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.schedule-tasks {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-check {
+  width: 14px; height: 14px;
+  border: 2px solid var(--outline);
+  background: var(--panel-dark);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  transition: background 0.1s;
+}
+.task-check.checked {
+  background: var(--blossom-deep);
+  color: #fff;
+}
+.task-check.checked::after { content: '✓'; font-size: 9px; }
+
+.task-text {
+  font-size: 16px;
+  color: var(--text-mid);
+  flex: 1;
+}
+.task-text.done { text-decoration: line-through; color: var(--text-light); }
+
+.task-progress {
+  width: 80px;
+  height: 8px;
+  background: var(--panel-dark);
+  border: 2px solid var(--outline);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.task-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blossom-deep) 0, var(--blossom-deep) 6px,
+    var(--blossom) 6px, var(--blossom) 10px
+  );
+}
+
+/* ═══════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════ */
+.contact-window {
+  background: var(--cream);
+  border: 3px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--outline);
+  overflow: hidden;
+}
+
+.contact-titlebar {
+  background: var(--blossom-deep);
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px 14px;
+  border-bottom: 3px solid var(--outline);
+}
+
+.contact-body {
+  padding: 40px;
+  text-align: center;
+}
+
+.contact-pixel-art {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 16px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+
+.contact-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+  text-shadow: 2px 2px 0 var(--blossom);
+}
+
+.contact-email-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  color: var(--blossom-deep);
+  margin-bottom: 28px;
+  display: block;
+}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  background: var(--blossom-deep);
+  border-top: 3px solid var(--outline);
+  margin-top: 60px;
+  padding: 20px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copy {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #fff;
+  opacity: 0.8;
+  line-height: 1.8;
+}
+
+.footer-sakura {
+  font-size: 20px;
+  letter-spacing: 4px;
+}
+
+/* ═══════════════════════════════════════════
+   PIXEL DIVIDER
+═══════════════════════════════════════════ */
+.pixel-divider {
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blossom)    0px, var(--blossom)    8px,
+    var(--blossom-deep) 8px, var(--blossom-deep) 16px,
+    var(--teal-accent) 16px, var(--teal-accent) 24px
+  );
+  border-top: 2px solid var(--outline);
+  border-bottom: 2px solid var(--outline);
+  margin: 4px 0;
+  image-rendering: pixelated;
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--panel-dark); border-left: 2px solid var(--outline); }
+::-webkit-scrollbar-thumb {
+  background: var(--blossom-deep);
+  border: 2px solid var(--outline);
+  image-rendering: pixelated;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .hero-content { grid-template-columns: 1fr; }
+  .hero-avatar { display: none; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .skills-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  #music-player { right: 10px; bottom: 10px; width: 190px; }
+}
+
+/* Fade in sections on load */
+.fade-in {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeInUp 0.5s ease forwards;
+}
+.fade-in:nth-child(1) { animation-delay: 0.1s; }
+.fade-in:nth-child(2) { animation-delay: 0.2s; }
+.fade-in:nth-child(3) { animation-delay: 0.3s; }
+.fade-in:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ PETAL PARTICLES ═══ -->
+<div class="petal-container" aria-hidden="true">
+  <div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+</div>
+
+<!-- ═══ MUSIC PLAYER ═══ -->
+<div id="music-player">
+  <div class="music-title-bar">
+    <span>🎵 JUKEBOX</span>
+    <div class="music-minimize" onclick="toggleMusic()" title="접기/펼치기">─</div>
+  </div>
+  <div class="music-body" id="music-body">
+    <div class="music-now-playing" id="now-playing-display">
+      <span class="music-marquee" id="music-marquee">♪ 음악을 불러오세요...</span>
+    </div>
+    <div class="music-controls">
+      <button class="music-btn" id="play-btn" onclick="togglePlay()">▶ PLAY</button>
+      <button class="music-btn" onclick="stopMusic()">■ STOP</button>
+    </div>
+    <div class="music-vol">
+      <span>VOL</span>
+      <input type="range" min="0" max="1" step="0.05" value="0.5"
+             oninput="setVolume(this.value)">
+    </div>
+    <label class="music-file-label">
+      📂 파일 불러오기 (MP3/OGG)
+      <input type="file" accept="audio/*" onchange="loadAudio(this)">
+    </label>
+  </div>
+</div>
+<audio id="audio-element" loop></audio>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">★ <span>UE5</span> DEV ★</div>
+    <ul class="nav-links">
+      <li><a href="#career">경력</a></li>
+      <li><a href="#portfolio">프로젝트</a></li>
+      <li><a href="#skills">스킬</a></li>
+      <li><a href="#schedule">일정</a></li>
+      <li><a href="#contact">연락</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-content">
+      <div class="fade-in">
+        <div class="hero-subtitle">
+          <span class="blink">▶</span>
+          UNREAL ENGINE C++ DEVELOPER
+        </div>
+        <h1 class="hero-name">
+          김 <span class="highlight">나 영</span>
+        </h1>
+        <div class="hero-role">// Game Systems Architect · UE5 Specialist</div>
+        <p class="hero-desc">
+          Unreal Engine 5 C++ 개발자입니다. 게임 플레이 시스템, 물리 연산, 멀티플레이어 네트워킹 전문.<br>
+          QA 경험으로 다져진 퀄리티 감각과 클린 아키텍처를 추구합니다.
+        </p>
+        <div class="hero-btns">
+          <a href="https://github.com/your-username" class="pixel-btn pixel-btn-primary" target="_blank">
+            ▶ GITHUB
+          </a>
+          <a href="#contact" class="pixel-btn pixel-btn-secondary">
+            ✉ CONTACT
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-avatar fade-in">
+        <div class="avatar-sakura">🌸</div>
+        <div class="avatar-frame">
+          <!-- 프로필 사진 URL 교체:
+          <img src="YOUR_IMAGE_URL" alt="Profile">
+          -->
+          <div class="avatar-initials">GD</div>
+        </div>
+        <div class="avatar-corner">🎮</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ground Strip -->
+<div class="ground-strip"></div>
+<div class="pixel-divider"></div>
+
+<div class="container">
+
+  <!-- ═══ STATS ═══ -->
+  <div class="stats-bar" style="margin-top:32px;">
+    <div class="stat-item">
+      <span class="stat-value">5+</span>
+      <span class="stat-label">YEARS IN UE</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">12</span>
+      <span class="stat-label">PROJECTS</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">UE5</span>
+      <span class="stat-label">ENGINE</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">3YR</span>
+      <span class="stat-label">QA EXP</span>
+    </div>
+  </div>
+
+  <!-- ═══ CAREER ═══ -->
+  <section class="section" id="career">
+    <div class="section-header">
+      <div class="section-tag">📜 CAREER</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="section-title">경력 사항</div>
+    <div class="section-sub" style="margin-bottom:20px;">Quest Log — Work History</div>
+
+    <div class="career-window">
+      <div class="career-titlebar">PLAYER HISTORY — QUEST COMPLETE</div>
+      <div class="career-body">
+
+        <div class="career-entry">
+          <div class="career-timeline">
+            <div class="career-dot"></div>
+            <div class="career-line"></div>
+          </div>
+          <div class="career-info">
+            <div class="career-period">2022.03 — 2025.03</div>
+            <div class="career-role">게임 QA 엔지니어</div>
+            <div class="career-company">🎮 자체 개발 게임 프로젝트 (인디)</div>
+            <div class="career-desc">
+              Unreal Engine 기반 자체 개발 게임의 QA 담당. 버그 트래킹, 재현 시나리오 작성, 
+              빌드 검증 파이프라인 구축. 총 3년간 릴리즈 3회 담당. 
+              QA 경험을 통해 게임 시스템 내부 구조를 깊이 이해하고 
+              C++ 코드 레벨 디버깅 역량을 쌓음.
+            </div>
+            <div class="career-tags">
+              <span class="career-tag">Unreal Engine</span>
+              <span class="career-tag">Bug Tracking</span>
+              <span class="career-tag">Jira / Notion</span>
+              <span class="career-tag">빌드 파이프라인</span>
+              <span class="career-tag">인디 게임</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="career-entry">
+          <div class="career-timeline">
+            <div class="career-dot"></div>
+          </div>
+          <div class="career-info">
+            <div class="career-period">2025.03 — CURRENT</div>
+            <div class="career-role">Unreal C++ 개발자</div>
+            <div class="career-company">🚀 개인 포트폴리오 / 프리랜서</div>
+            <div class="career-desc">
+              QA 경험을 바탕으로 C++ 개발자로 전환. GAS, 멀티플레이어, AI 시스템 전문.
+              포트폴리오 프로젝트 개발 중.
+            </div>
+            <div class="career-tags">
+              <span class="career-tag">C++ 개발</span>
+              <span class="career-tag">GAS</span>
+              <span class="career-tag">UE5</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SKILLS ═══ -->
+  <section class="section" id="skills">
+    <div class="section-header">
+      <div class="section-tag">⚔ SKILLS</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="section-title">능력치</div>
+    <div class="section-sub" style="margin-bottom:20px;">Status Screen — Tech Stack</div>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-name">Unreal Engine 5 <span class="skill-pct">95</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-name">C++ (Modern) <span class="skill-pct">92</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:92%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-name">Blueprint <span class="skill-pct">88</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:88%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-name">Gameplay Ability System <span class="skill-pct">85</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:85%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-name">Multiplayer / RPC <span class="skill-pct">80</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:80%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-name">Bug Tracking / QA <span class="skill-pct">95</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ GITHUB ═══ -->
+  <section class="section" id="github">
+    <div class="section-header">
+      <div class="section-tag">🐙 GITHUB</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="github-card">
+      <div class="github-pixel-icon">🐱</div>
+      <div class="github-info">
+        <h3>GitHub Repository</h3>
+        <a href="https://github.com/Nuguri-racoon" class="github-url" target="_blank">
+          github.com/Nuguri-racoon
+        </a>
+        <div class="github-chips">
+          <span class="chip">C++</span>
+          <span class="chip">Unreal Engine</span>
+          <span class="chip">Game Dev</span>
+          <span class="chip">Open Source</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PORTFOLIO + CODE ACCORDION ═══ -->
+  <section class="section" id="portfolio">
+    <div class="section-header">
+      <div class="section-tag">🗂 PROJECTS</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="section-title">포트폴리오</div>
+    <div class="section-sub" style="margin-bottom:20px;">▼ 클릭해서 코드 메모장 열기</div>
+
+    <div class="portfolio-list">
+
+      <!-- PROJECT 1 -->
+      <div class="project-window">
+        <div class="project-titlebar">
+          <div class="project-titlebar-left">
+            <div class="title-dot red"></div>
+            <div class="title-dot yellow"></div>
+            <div class="title-dot green"></div>
+            <span class="project-name">프로젝트 A — GAS 전투 시스템</span>
+          </div>
+          <button class="project-toggle" onclick="toggleProject('proj1')">▼ 코드 열기</button>
+        </div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-tag accent">Gameplay Systems</span>
+            <span class="project-tag">UE5</span>
+            <span class="project-tag">GAS</span>
+            <span class="project-tag">Multiplayer</span>
+          </div>
+          <p class="project-desc-text">
+            GAS(Gameplay Ability System)를 활용한 액션 RPG 전투 시스템. 스킬 트리, 상태 이상, 
+            실시간 네트워크 동기화 포함.
+          </p>
+          <div class="project-links">
+            <a href="https://github.com/Nuguri-racoon" class="pixel-btn pixel-btn-primary" target="_blank" style="font-size:7px;padding:6px 14px;">▶ GITHUB</a>
+          </div>
+
+          <!-- Code Accordion -->
+          <div class="project-accordion-body" id="proj1">
+            <div class="code-section">
+              <div class="code-section-label">📝 코드 메모장 — 함수 레퍼런스</div>
+              <div id="proj1-snippets">
+                <div class="code-snippet">
+                  <div class="snippet-header">
+                    <input class="snippet-filename-input" value="AbilityComponent.cpp" placeholder="파일명.cpp">
+                    <button class="snippet-delete" onclick="deleteSnippet(this)">✕ 삭제</button>
+                  </div>
+                  <textarea class="snippet-code" placeholder="// 여기에 코드를 입력하세요...
+// 함수 기억이 안날 때마다 여기서 확인!
+
+UFUNCTION(BlueprintCallable, Category = &quot;Ability&quot;)
+bool UMyAbilitySystemComponent::TryActivateAbilityByClass(
+    TSubclassOf&lt;UGameplayAbility&gt; InAbilityClass,
+    bool bAllowRemoteActivation)
+{
+    if (!InAbilityClass || !IsOwnerActorAuthoritative())
+        return false;
+
+    FGameplayAbilitySpec* Spec = FindAbilitySpecFromClass(InAbilityClass);
+    if (Spec && !Spec-&gt;IsActive())
+        return InternalTryActivateAbility(Spec-&gt;Handle,
+            FPredictionKey::CreateNewPredictionKey(this));
+    return false;
+}"></textarea>
+                </div>
+              </div>
+              <button class="add-snippet-btn" onclick="addSnippet('proj1-snippets')">
+                ＋ 새 코드 스니펫 추가
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 2 -->
+      <div class="project-window">
+        <div class="project-titlebar">
+          <div class="project-titlebar-left">
+            <div class="title-dot red"></div>
+            <div class="title-dot yellow"></div>
+            <div class="title-dot green"></div>
+            <span class="project-name">프로젝트 B — Chaos 파괴 시스템</span>
+          </div>
+          <button class="project-toggle" onclick="toggleProject('proj2')">▼ 코드 열기</button>
+        </div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-tag accent">Physics</span>
+            <span class="project-tag">Chaos Physics</span>
+            <span class="project-tag">C++</span>
+          </div>
+          <p class="project-desc-text">
+            Chaos Physics를 활용한 파괴 시스템. 실시간 지형 변형, 오브젝트 파편화 알고리즘 커스텀 개발.
+          </p>
+          <div class="project-links">
+            <a href="https://github.com/Nuguri-racoon" class="pixel-btn pixel-btn-primary" target="_blank" style="font-size:7px;padding:6px 14px;">▶ GITHUB</a>
+          </div>
+          <div class="project-accordion-body" id="proj2">
+            <div class="code-section">
+              <div class="code-section-label">📝 코드 메모장 — 함수 레퍼런스</div>
+              <div id="proj2-snippets">
+                <div class="code-snippet">
+                  <div class="snippet-header">
+                    <input class="snippet-filename-input" value="DestructionComponent.cpp" placeholder="파일명.cpp">
+                    <button class="snippet-delete" onclick="deleteSnippet(this)">✕ 삭제</button>
+                  </div>
+                  <textarea class="snippet-code" placeholder="// 코드를 여기 입력하세요..."></textarea>
+                </div>
+              </div>
+              <button class="add-snippet-btn" onclick="addSnippet('proj2-snippets')">
+                ＋ 새 코드 스니펫 추가
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 3 -->
+      <div class="project-window">
+        <div class="project-titlebar">
+          <div class="project-titlebar-left">
+            <div class="title-dot red"></div>
+            <div class="title-dot yellow"></div>
+            <div class="title-dot green"></div>
+            <span class="project-name">프로젝트 C — AI Behavior Tree</span>
+          </div>
+          <button class="project-toggle" onclick="toggleProject('proj3')">▼ 코드 열기</button>
+        </div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-tag accent">AI Systems</span>
+            <span class="project-tag">Behavior Tree</span>
+            <span class="project-tag">EQS</span>
+          </div>
+          <p class="project-desc-text">
+            Behavior Tree + EQS 결합 적 AI. 동적 순찰, 경보 전파, 그룹 전술 행동 구현.
+          </p>
+          <div class="project-links">
+            <a href="https://github.com/Nuguri-racoon" class="pixel-btn pixel-btn-primary" target="_blank" style="font-size:7px;padding:6px 14px;">▶ GITHUB</a>
+          </div>
+          <div class="project-accordion-body" id="proj3">
+            <div class="code-section">
+              <div class="code-section-label">📝 코드 메모장 — 함수 레퍼런스</div>
+              <div id="proj3-snippets">
+                <div class="code-snippet">
+                  <div class="snippet-header">
+                    <input class="snippet-filename-input" value="EnemyAIController.cpp" placeholder="파일명.cpp">
+                    <button class="snippet-delete" onclick="deleteSnippet(this)">✕ 삭제</button>
+                  </div>
+                  <textarea class="snippet-code" placeholder="// 코드를 여기 입력하세요..."></textarea>
+                </div>
+              </div>
+              <button class="add-snippet-btn" onclick="addSnippet('proj3-snippets')">
+                ＋ 새 코드 스니펫 추가
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- + 새 프로젝트 추가 -->
+      <button class="add-snippet-btn" onclick="addProject()" style="font-size:9px; padding:14px; border-width:3px;">
+        ＋ 새 프로젝트 추가
+      </button>
+
+    </div>
+  </section>
+
+  <!-- ═══ SCHEDULE ═══ -->
+  <section class="section" id="schedule">
+    <div class="section-header">
+      <div class="section-tag">📅 SCHEDULE</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="section-title">개발 일정</div>
+    <div class="section-sub" style="margin-bottom:20px;">2025 Project Roadmap</div>
+
+    <div class="schedule-window">
+      <div class="schedule-titlebar">★ QUEST BOARD — 2025 ROADMAP ★</div>
+      <div class="schedule-body">
+
+        <div class="schedule-row">
+          <div class="schedule-month">Q1<br>JAN</div>
+          <div class="schedule-tasks">
+            <div class="task-item">
+              <div class="task-check checked" onclick="toggleTask(this)"></div>
+              <span class="task-text done">GAS 기반 전투 시스템 설계</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:100%"></div></div>
+            </div>
+            <div class="task-item">
+              <div class="task-check checked" onclick="toggleTask(this)"></div>
+              <span class="task-text done">멀티플레이어 프레임워크 구축</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="schedule-row">
+          <div class="schedule-month">Q1<br>FEB</div>
+          <div class="schedule-tasks">
+            <div class="task-item">
+              <div class="task-check checked" onclick="toggleTask(this)"></div>
+              <span class="task-text done">AI Behavior Tree 구현</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:100%"></div></div>
+            </div>
+            <div class="task-item">
+              <div class="task-check checked" onclick="toggleTask(this)"></div>
+              <span class="task-text done">애니메이션 블렌드 최적화</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="schedule-row">
+          <div class="schedule-month">Q2<br>APR</div>
+          <div class="schedule-tasks">
+            <div class="task-item">
+              <div class="task-check checked" onclick="toggleTask(this)"></div>
+              <span class="task-text done">Lumen 라이팅 파이프라인</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:80%"></div></div>
+            </div>
+            <div class="task-item">
+              <div class="task-check" onclick="toggleTask(this)"></div>
+              <span class="task-text">커스텀 HLSL 셰이더 개발</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:35%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="schedule-row">
+          <div class="schedule-month">Q3<br>JUL</div>
+          <div class="schedule-tasks">
+            <div class="task-item">
+              <div class="task-check" onclick="toggleTask(this)"></div>
+              <span class="task-text">퍼포먼스 프로파일링 & 최적화</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="task-item">
+              <div class="task-check" onclick="toggleTask(this)"></div>
+              <span class="task-text">포트폴리오 최종 패키징</span>
+              <div class="task-progress"><div class="task-progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <section class="section" id="contact">
+    <div class="contact-window">
+      <div class="contact-titlebar">✉ SEND MESSAGE — Contact</div>
+      <div class="contact-body">
+        <span class="contact-pixel-art">🌸</span>
+        <div class="contact-title">LET'S BUILD TOGETHER</div>
+        <span class="contact-email-text">your.email@domain.com</span>
+        <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+          <a href="mailto:your.email@domain.com" class="pixel-btn pixel-btn-primary">
+            ✉ 이메일 보내기
+          </a>
+          <a href="https://github.com/your-username" class="pixel-btn pixel-btn-secondary" target="_blank">
+            🐱 GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /container -->
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy">
+      ⓒ 2025 홍길동 · Built with ♥ &amp; C++<br>
+      Unreal Engine 5 Portfolio
+    </div>
+    <div class="footer-sakura">🌸🌸🌸</div>
+  </div>
+</footer>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+/* ── MUSIC PLAYER ── */
+const audio = document.getElementById('audio-element');
+const playBtn = document.getElementById('play-btn');
+const marquee = document.getElementById('music-marquee');
+let isPlaying = false;
+
+function togglePlay() {
+  if (!audio.src || audio.src === window.location.href) {
+    alert('먼저 📂 파일 불러오기로 음악을 선택해주세요!');
+    return;
+  }
+  if (isPlaying) {
+    audio.pause();
+    playBtn.textContent = '▶ PLAY';
+    playBtn.classList.remove('active');
+    isPlaying = false;
+  } else {
+    audio.play();
+    playBtn.textContent = '❚❚ PAUSE';
+    playBtn.classList.add('active');
+    isPlaying = true;
+  }
+}
+
+function stopMusic() {
+  audio.pause();
+  audio.currentTime = 0;
+  playBtn.textContent = '▶ PLAY';
+  playBtn.classList.remove('active');
+  isPlaying = false;
+}
+
+function setVolume(v) {
+  audio.volume = parseFloat(v);
+}
+
+function loadAudio(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  audio.src = url;
+  const name = file.name.replace(/\.[^.]+$/, '');
+  document.getElementById('now-playing-display').innerHTML =
+    `<span class="music-marquee">♪ ${name} ♪ ${name} ♪ ${name}</span>`;
+  audio.play();
+  playBtn.textContent = '❚❚ PAUSE';
+  playBtn.classList.add('active');
+  isPlaying = true;
+}
+
+function toggleMusic() {
+  const player = document.getElementById('music-player');
+  const body = document.getElementById('music-body');
+  if (body.style.display === 'none') {
+    body.style.display = '';
+    player.querySelector('.music-minimize').textContent = '─';
+  } else {
+    body.style.display = 'none';
+    player.querySelector('.music-minimize').textContent = '□';
+  }
+}
+
+/* ── PROJECT ACCORDION ── */
+function toggleProject(id) {
+  const body = document.getElementById(id);
+  const btn = body.closest('.project-window').querySelector('.project-toggle');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    btn.textContent = '▼ 코드 열기';
+  } else {
+    body.classList.add('open');
+    btn.textContent = '▲ 코드 닫기';
+  }
+}
+
+/* ── ADD / DELETE SNIPPET ── */
+function addSnippet(containerId) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'code-snippet';
+  div.innerHTML = `
+    <div class="snippet-header">
+      <input class="snippet-filename-input" value="NewFile.cpp" placeholder="파일명.cpp">
+      <button class="snippet-delete" onclick="deleteSnippet(this)">✕ 삭제</button>
+    </div>
+    <textarea class="snippet-code" placeholder="// 여기에 코드를 입력하세요..."></textarea>
+  `;
+  container.appendChild(div);
+  div.querySelector('textarea').focus();
+}
+
+function deleteSnippet(btn) {
+  if (confirm('이 코드 스니펫을 삭제할까요?')) {
+    btn.closest('.code-snippet').remove();
+  }
+}
+
+/* ── ADD NEW PROJECT ── */
+let projCount = 4;
+function addProject() {
+  const list = document.querySelector('.portfolio-list');
+  const addBtn = list.lastElementChild;
+  const id = 'proj' + projCount;
+  const div = document.createElement('div');
+  div.className = 'project-window';
+  div.innerHTML = `
+    <div class="project-titlebar">
+      <div class="project-titlebar-left">
+        <div class="title-dot red"></div>
+        <div class="title-dot yellow"></div>
+        <div class="title-dot green"></div>
+        <span class="project-name">새 프로젝트 ${projCount}</span>
+      </div>
+      <button class="project-toggle" onclick="toggleProject('${id}')">▼ 코드 열기</button>
+    </div>
+    <div class="project-body">
+      <div class="project-meta">
+        <span class="project-tag accent">Category</span>
+        <span class="project-tag">Tag</span>
+      </div>
+      <p class="project-desc-text" contenteditable="true" style="outline:none; border:2px dashed var(--blossom); padding:8px;">
+        여기를 클릭해서 프로젝트 설명을 입력하세요...
+      </p>
+      <div class="project-accordion-body" id="${id}">
+        <div class="code-section">
+          <div class="code-section-label">📝 코드 메모장</div>
+          <div id="${id}-snippets">
+            <div class="code-snippet">
+              <div class="snippet-header">
+                <input class="snippet-filename-input" value="NewFile.cpp" placeholder="파일명.cpp">
+                <button class="snippet-delete" onclick="deleteSnippet(this)">✕ 삭제</button>
+              </div>
+              <textarea class="snippet-code" placeholder="// 코드를 여기 입력하세요..."></textarea>
+            </div>
+          </div>
+          <button class="add-snippet-btn" onclick="addSnippet('${id}-snippets')">＋ 새 코드 스니펫 추가</button>
+        </div>
+      </div>
+    </div>
+  `;
+  list.insertBefore(div, addBtn);
+  projCount++;
+}
+
+/* ── TASK TOGGLE ── */
+function toggleTask(el) {
+  el.classList.toggle('checked');
+  const textEl = el.nextElementSibling;
+  textEl.classList.toggle('done');
+}
+
+/* ── SCROLL ANIMATION ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => {
+  s.style.opacity = '0';
+  s.style.transform = 'translateY(20px)';
+  s.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(s);
+});
+</script>
+
+</body>
+</html>
